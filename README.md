@@ -1,0 +1,33 @@
+# Security Scripts
+
+Bash tools for Linux security monitoring, built while training for infrastructure security roles.
+
+## Scripts
+
+### failed_ssh.sh: SSH brute-force analyzer
+Finds the top 10 IP addresses with failed SSH logins in an auth log.
+
+```bash
+./failed_ssh.sh /var/log/auth.log
+```
+
+Sample output:
+```
+Top 10 attacking IPs in auth.log:
+     84 203.0.113.5
+     68 198.51.100.7
+Total failed attempts: 400
+```
+
+### health.sh: server health check
+Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
+
+```bash
+*/15 * * * * /home/lilian/training/health.sh
+```
+
+## Skills shown
+- Bash scripting with `set -euo pipefail`, functions and argument handling
+- Log analysis with grep, awk, sort and uniq
+- Regex for extracting IP addresses
+- Scheduling with cron
