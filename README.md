@@ -23,7 +23,7 @@ Total failed attempts: 400
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
 ```bash
-*/15 * * * * /home/lilian/training/health.sh
+*/15 * * * * /path/to/security-scripts/health.sh
 ```
 
 ## Skills shown
