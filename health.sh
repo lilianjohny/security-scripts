@@ -1,13 +1,33 @@
 #!/bin/bash
-# failed_ssh.sh - top 10 IPs with failed SSH logins
-log="${1:-auth.log}"
+set -euo pipefail
 
-if [[ ! -f "$log" ]]; then
-  echo "Error: file not found: $log"
-  exit 1
-fi
+LOGFILE="$HOME/training/health.log"
 
-echo "Top 10 attacking IPs in $log:"
-grep "Failed" "$log" | grep -oE "[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+" | sort | uniq -c | sort -nr | head -10
-echo "Total failed attempts: $(grep -c "Failed" "$log")"
+log() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $1" | tee -a "$LOGFILE"
+}
 
+check_disk() {
+  local limit="$1"
+  local used
+  used=$(df / | tail -1 | awk '{print $5}' | tr -d '%')
+  if (( used > limit )); then
+    log "WARNING: disk is ${used}% full (limit ${limit}%)"
+  else
+    log "OK: disk is ${used}% full (limit ${limit}%)"
+  fi
+}
+
+check_memory() {
+  local limit="$1"
+  local used
+  used=$(free | awk '/Mem:/ {printf "%d", $3/$2*100}')
+  if (( used > limit )); then
+    log "WARNING: memory is ${used}% used (limit ${limit}%)"
+  else
+    log "OK: memory is ${used}% used (limit ${limit}%)"
+  fi
+}
+
+check_disk 80
+check_memory 90
