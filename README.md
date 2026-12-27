@@ -1,6 +1,6 @@
 # Security Scripts
 
-Bash tools for Linux security monitoring, built while training for infrastructure security roles.
+Bash and Python tools for Linux security monitoring, built while training for infrastructure security roles.
 
 ## Scripts
 
@@ -19,6 +19,13 @@ Top 10 attacking IPs in auth.log:
 Total failed attempts: 400
 ```
 
+### failed_ssh.py: Python version
+Same analysis as `failed_ssh.sh`, written in Python.
+
+```bash
+python3 failed_ssh.py /var/log/auth.log
+```
+
 ### health.sh: server health check
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
@@ -28,6 +35,7 @@ Checks disk and memory usage against limits, logs OK/WARNING with timestamps, an
 
 ## Skills shown
 - Bash scripting with `set -euo pipefail`, functions and argument handling
+- Python: file handling, regex, dictionaries and command-line arguments
 - Log analysis with grep, awk, sort and uniq
 - Regex for extracting IP addresses
 - Scheduling with cron
