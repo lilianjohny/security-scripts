@@ -15,6 +15,14 @@ def load_findings(path):
         sys.exit(1)
 
 
+def cvss_score(row):
+    """Return the CVSS score as a number, or 0.0 if it is blank or not a number."""
+    try:
+        return float(row["cvss"])
+    except ValueError:
+        return 0.0
+
+
 def count_by(findings, column):
     counts = {}
     for row in findings:
@@ -39,12 +47,12 @@ def main():
         print(f"  {host:<9} {n}")
 
     print("\nTop 5 by CVSS score:")
-    ranked = sorted(findings, key=lambda row: float(row["cvss"]), reverse=True)
+    ranked = sorted(findings, key=cvss_score, reverse=True)
     for row in ranked[:5]:
         print(f"  {row['cvss']:>5}  {row['host']:<6} {row['cve']:<15} {row['title']}")
 
     print("\nLabel check (CVSS 9.0+ but not labelled Critical):")
-    flagged = [r for r in findings if float(r["cvss"]) >= 9.0 and r["severity"] != "Critical"]
+    flagged = [r for r in findings if cvss_score(r) >= 9.0 and r["severity"] != "Critical"]
     for row in flagged:
         print(f"  {row['host']}: {row['cve']} labelled {row['severity']}, CVSS {row['cvss']}")
     if not flagged:
