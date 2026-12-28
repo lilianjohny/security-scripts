@@ -1,0 +1,13 @@
+host,ip,cve,severity,cvss,title
+web01,10.0.1.10,CVE-2024-6387,Critical,9.8,OpenSSH regreSSHion remote code execution
+web01,10.0.1.10,CVE-2023-44487,High,7.5,HTTP/2 Rapid Reset denial of service
+web01,10.0.1.10,CVE-2023-48795,Medium,5.9,SSH Terrapin prefix truncation
+web02,10.0.1.11,CVE-2024-6387,Critical,9.8,OpenSSH regreSSHion remote code execution
+web02,10.0.1.11,CVE-2022-0778,High,7.5,OpenSSL infinite loop in certificate parsing
+db01,10.0.2.20,CVE-2021-44228,Critical,10.0,Log4Shell remote code execution
+db01,10.0.2.20,CVE-2023-48795,Medium,5.9,SSH Terrapin prefix truncation
+db01,10.0.2.20,CVE-2016-2183,Low,3.7,SWEET32 birthday attack on 64-bit ciphers
+dc01,10.0.3.5,CVE-2020-1472,Critical,10.0,Zerologon Netlogon privilege escalation
+dc01,10.0.3.5,CVE-2023-48795,Medium,5.9,SSH Terrapin prefix truncation
+dc01,10.0.3.5,CVE-2016-2183,Low,3.7,SWEET32 birthday attack on 64-bit ciphers
+app01,10.0.4.15,CVE-2023-38545,High,9.8,curl SOCKS5 heap buffer overflow
