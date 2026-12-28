@@ -1,6 +1,6 @@
 # Security Scripts
 
-Bash and Python tools for Linux security monitoring, built while training for infrastructure security roles.
+Bash, Python and PowerShell tools for security monitoring, built while training for infrastructure security roles.
 
 ## Scripts
 
@@ -44,6 +44,16 @@ Summarizes a vulnerability scan CSV by severity and host, ranks the top findings
 python3 vuln_report.py samples/scan.csv
 ```
 
+### local_audit.ps1: Windows local account audit
+Lists local accounts and Administrators group members, marks each account OK or REVIEW (enabled administrators, old passwords, enabled Guest, no recorded logon), and exports the results to CSV as audit evidence. Requires PowerShell 7 on Windows.
+
+```powershell
+.\local_audit.ps1
+.\local_audit.ps1 -OutFile audit.csv
+```
+
+Audit output contains real account names, so `local_audit_*.csv` is excluded from the repository.
+
 ### health.sh: server health check
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
@@ -56,6 +66,8 @@ Checks disk and memory usage against limits, logs OK/WARNING with timestamps, an
 - Python: file handling, regex, dictionaries and command-line arguments
 - Python: CSV parsing, error handling and data validation
 - Python: REST APIs, JSON, HTTP error handling and rate limiting
+- PowerShell 7: object pipeline, custom objects, parameters and CSV export
+- Windows security auditing: local accounts and administrator membership
 - Secrets management: API keys kept in environment variables, never in code
 - Log analysis with grep, awk, sort and uniq
 - Regex for extracting IP addresses
