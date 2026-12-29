@@ -1,0 +1,36 @@
+name: Lint and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: ShellCheck (Bash)
+        run: shellcheck *.sh
+
+      - name: Ruff (Python)
+        run: |
+          pipx install ruff
+          ruff check *.py
+
+      - name: PSScriptAnalyzer (PowerShell)
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse
+          $results | Format-Table -AutoSize
+          if ($results | Where-Object Severity -eq 'Error') { exit 1 }
+
+      - name: Smoke test vuln_report.py
+        run: |
+          python3 vuln_report.py samples/scan.csv | tee report.txt
+          grep -q "Critical  4" report.txt
