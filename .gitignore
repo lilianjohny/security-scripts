@@ -11,3 +11,4 @@ tfplan
 *.tfplan
 *.tfvars
 ansible/inventory.ini
+*.jsonl
