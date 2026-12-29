@@ -1,0 +1,6 @@
+# False positive: Trivy reports setuptools 70.3.0 under the "Python" target,
+# but no setuptools files exist in the image (checked with docker export | tar -t).
+# Reviewed 2026-12-29 by Lilian. Expires so it gets checked again.
+CVE-2025-47273 exp:2027-03-31
+CVE-2026-59890 exp:2027-03-31
+GHSA-xmj3-9gf7-h52w exp:2027-03-31
