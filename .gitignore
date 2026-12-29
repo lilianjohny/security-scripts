@@ -4,3 +4,9 @@ local_audit_*.csv
 entra_mfa_report_*.csv
 .pytest_cache/
 __pycache__/
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+*.tfvars

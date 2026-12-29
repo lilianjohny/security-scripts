@@ -64,6 +64,20 @@ Connect-MgGraph -TenantId <tenant-id> -Scopes User.Read.All, UserAuthenticationM
 
 Report output contains real user names, so `entra_mfa_report_*.csv` is excluded from the repository.
 
+### terraform/azure-vm: hardened Azure Linux VM (Terraform)
+Infrastructure as code for a small Linux VM: resource group, virtual network and subnet, a network security group that allows SSH only from one IP address (`/32`), and an Ubuntu 24.04 VM with SSH-key-only login (password authentication disabled). All resources are tagged.
+
+```bash
+cd terraform/azure-vm
+terraform init
+terraform plan -var "my_ip=YOUR_PUBLIC_IP" -out tfplan
+terraform apply tfplan
+terraform plan -destroy -var "my_ip=YOUR_PUBLIC_IP" -out destroy.tfplan
+terraform apply destroy.tfplan
+```
+
+VM size availability and vCPU quota vary by subscription and region. If the default size fails, check with `az vm list-skus` and `az vm list-usage` and pass another size with `-var "vm_size=..."`. State files, saved plans and `.tfvars` files are excluded from the repository.
+
 ### health.sh: server health check
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
@@ -80,6 +94,7 @@ Checks disk and memory usage against limits, logs OK/WARNING with timestamps, an
 - Microsoft Graph PowerShell: Entra ID identity reporting with least-privilege scopes
 - Windows security auditing: local accounts and administrator membership
 - Secrets management: API keys kept in environment variables, never in code
+- Terraform: Azure networking, NSG rules, Linux VMs, variables, saved plans and state handling
 - Log analysis with grep, awk, sort and uniq
 - Regex for extracting IP addresses
 - Scheduling with cron
