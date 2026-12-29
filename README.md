@@ -90,6 +90,17 @@ ansible-playbook harden.yml
 
 Tested against an Azure VM built with `terraform/azure-vm`: the first run changed 5 items, the second run changed 0. The real `inventory.ini` is excluded from the repository.
 
+### auto_block.py: automated response (enrich and block)
+A small SOAR-style playbook: reads suspicious IPs (for example `failed_ssh.py` output), enriches each one with AbuseIPDB, and blocks it with a narrow Azure NSG deny rule only when both signals agree (failed attempts and threat score). Every decision is written to a JSON audit log.
+
+```bash
+source ~/.secrets/abuseipdb.env
+python3 failed_ssh.py /var/log/auth.log | python3 auto_block.py --rg RG --nsg NSG          # dry run
+python3 auto_block.py --ip 198.51.100.7 --attempts 40 --rg RG --nsg NSG --apply           # make changes
+```
+
+Guardrails: dry run by default, allowlist (`--allow`), never blocks private or reserved addresses, skips IPs that are already blocked, `/32` rules with a reason in the description, and no shell string building. Tested live: the first run created the deny rule, the second reported `ALREADY-BLOCKED`. The audit log (`*.jsonl`) is excluded from the repository.
+
 ### health.sh: server health check
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
@@ -108,6 +119,7 @@ Checks disk and memory usage against limits, logs OK/WARNING with timestamps, an
 - Secrets management: API keys kept in environment variables, never in code
 - Terraform: Azure networking, NSG rules, Linux VMs, variables, saved plans and state handling
 - Ansible: idempotent Linux hardening (SSH, UFW, auditd, automatic updates)
+- Security automation: enrichment, guarded decisions, cloud response actions and audit logging
 - Log analysis with grep, awk, sort and uniq
 - Regex for extracting IP addresses
 - Scheduling with cron
