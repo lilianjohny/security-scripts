@@ -1,0 +1,38 @@
+name: Container build and scan
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Build image
+        run: docker build -f container/Dockerfile -t security-scripts-app:ci container
+
+      - name: Install Trivy (signed apt repo, pinned version)
+        run: |
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update -q
+          sudo apt-get install -y trivy=0.77.0
+          trivy --version
+
+      - name: Scan image (fail on fixable HIGH/CRITICAL)
+        run: >
+          trivy image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed
+          --ignorefile container/.trivyignore --exit-code 1 security-scripts-app:ci
+
+      - name: Smoke test (non-root, serves HTTP)
+        run: |
+          docker run -d --name app -p 8000:8000 security-scripts-app:ci
+          sleep 3
+          curl -fsS localhost:8000 | tee /dev/stderr | grep -q "UID 65532"
+          docker rm -f app
