@@ -39,3 +39,9 @@ jobs:
         run: |
           pipx install pytest
           pytest -v
+
+      - name: Ansible lint
+        run: |
+          python3 -m venv /tmp/ansible-venv
+          /tmp/ansible-venv/bin/pip install ansible ansible-lint
+          /tmp/ansible-venv/bin/ansible-lint ansible/harden.yml

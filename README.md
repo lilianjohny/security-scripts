@@ -78,6 +78,18 @@ terraform apply destroy.tfplan
 
 VM size availability and vCPU quota vary by subscription and region. If the default size fails, check with `az vm list-skus` and `az vm list-usage` and pass another size with `-var "vm_size=..."`. State files, saved plans and `.tfvars` files are excluded from the repository.
 
+### ansible/harden.yml: Ubuntu server hardening (Ansible)
+Idempotent playbook that disables root and password SSH login, limits authentication attempts, turns on the UFW firewall (deny inbound, rate-limited SSH), runs auditd and enables automatic security updates. SSH settings are validated with `sshd -t` before the service restarts.
+
+```bash
+cd ansible
+cp inventory.example.ini inventory.ini   # then set your server address
+ansible-playbook harden.yml --check --diff
+ansible-playbook harden.yml
+```
+
+Tested against an Azure VM built with `terraform/azure-vm`: the first run changed 5 items, the second run changed 0. The real `inventory.ini` is excluded from the repository.
+
 ### health.sh: server health check
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
@@ -95,6 +107,7 @@ Checks disk and memory usage against limits, logs OK/WARNING with timestamps, an
 - Windows security auditing: local accounts and administrator membership
 - Secrets management: API keys kept in environment variables, never in code
 - Terraform: Azure networking, NSG rules, Linux VMs, variables, saved plans and state handling
+- Ansible: idempotent Linux hardening (SSH, UFW, auditd, automatic updates)
 - Log analysis with grep, awk, sort and uniq
 - Regex for extracting IP addresses
 - Scheduling with cron

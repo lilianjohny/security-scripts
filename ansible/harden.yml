@@ -1,0 +1,69 @@
+---
+- name: Harden Ubuntu servers
+  hosts: azure
+  become: true
+
+  tasks:
+    - name: Install security packages
+      ansible.builtin.apt:
+        name:
+          - ufw
+          - auditd
+          - unattended-upgrades
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Apply SSH hardening settings
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-hardening.conf
+        content: |
+          # Managed by Ansible - do not edit by hand
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          MaxAuthTries 3
+          X11Forwarding no
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart SSH
+
+    - name: Check the SSH configuration is valid
+      ansible.builtin.command: sshd -t
+      changed_when: false
+
+    - name: Allow SSH through the firewall (rate-limited)
+      community.general.ufw:
+        rule: limit
+        port: "22"
+        proto: tcp
+
+    - name: Enable the firewall, denying other inbound traffic
+      community.general.ufw:
+        state: enabled
+        default: deny
+        direction: incoming
+
+    - name: Make sure auditd is running and starts at boot
+      ansible.builtin.service:
+        name: auditd
+        state: started
+        enabled: true
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Turn on automatic security updates
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        owner: root
+        group: root
+        mode: "0644"
+
+  handlers:
+    - name: Restart SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
