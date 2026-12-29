@@ -2,3 +2,5 @@
 *.env
 local_audit_*.csv
 entra_mfa_report_*.csv
+.pytest_cache/
+__pycache__/
