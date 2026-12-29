@@ -34,3 +34,8 @@ jobs:
         run: |
           python3 vuln_report.py samples/scan.csv | tee report.txt
           grep -q "Critical  4" report.txt
+
+      - name: Unit tests (pytest)
+        run: |
+          pipx install pytest
+          pytest -v
