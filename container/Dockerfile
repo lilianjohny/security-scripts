@@ -1,4 +1,4 @@
-FROM cgr.dev/chainguard/python:latest-dev AS builder
+FROM cgr.dev/chainguard/python:latest-dev@sha256:77061fc2c7f67ca96385948e1ff3964462681e1efb76b62746604ca5b88ed709 AS builder
 WORKDIR /app
 RUN python -m venv /app/venv
 COPY requirements.txt .
