@@ -54,6 +54,16 @@ Lists local accounts and Administrators group members, marks each account OK or 
 
 Audit output contains real account names, so `local_audit_*.csv` is excluded from the repository.
 
+### entra_mfa_report.ps1: Entra ID MFA and stale-account report
+Uses Microsoft Graph PowerShell with read-only scopes to list every Entra ID user's registered authentication methods, flag enabled accounts without MFA, check for stale accounts (when sign-in data is available), rank each user by risk and export the results to CSV.
+
+```powershell
+Connect-MgGraph -TenantId <tenant-id> -Scopes User.Read.All, UserAuthenticationMethod.Read.All
+.\entra_mfa_report.ps1 -StaleDays 90
+```
+
+Report output contains real user names, so `entra_mfa_report_*.csv` is excluded from the repository.
+
 ### health.sh: server health check
 Checks disk and memory usage against limits, logs OK/WARNING with timestamps, and runs every 15 minutes with cron.
 
@@ -67,6 +77,7 @@ Checks disk and memory usage against limits, logs OK/WARNING with timestamps, an
 - Python: CSV parsing, error handling and data validation
 - Python: REST APIs, JSON, HTTP error handling and rate limiting
 - PowerShell 7: object pipeline, custom objects, parameters and CSV export
+- Microsoft Graph PowerShell: Entra ID identity reporting with least-privilege scopes
 - Windows security auditing: local accounts and administrator membership
 - Secrets management: API keys kept in environment variables, never in code
 - Log analysis with grep, awk, sort and uniq
