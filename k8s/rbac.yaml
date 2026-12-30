@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: deployer
+  namespace: app
+automountServiceAccountToken: false
+---
+# Least privilege for a CI deployer. Trivy KSV-0048 (MEDIUM) is accepted:
+# patching a Deployment is this identity's job. Reduced to the "web"
+# Deployment only (resourceNames), and the namespace enforces PSA "restricted",
+# so a patched Pod template still cannot run root or privileged Pods.
+# Reviewed 2026-12-29 by Lilian.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployer
+  namespace: app
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["web"]
+    verbs: ["update", "patch"]
+  - apiGroups: [""]
+    resources: ["pods", "services"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: deployer
+  namespace: app
+subjects:
+  - kind: ServiceAccount
+    name: deployer
+    namespace: app
+roleRef:
+  kind: Role
+  name: deployer
+  apiGroup: rbac.authorization.k8s.io

@@ -36,3 +36,6 @@ jobs:
           sleep 3
           curl -fsS localhost:8000 | tee /dev/stderr | grep -q "UID 65532"
           docker rm -f app
+
+      - name: Scan Kubernetes manifests (fail on HIGH/CRITICAL)
+        run: trivy config --severity HIGH,CRITICAL --exit-code 1 k8s
